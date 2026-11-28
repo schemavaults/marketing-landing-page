@@ -15,6 +15,8 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
+import trackEvent from "@/lib/analytics";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 const plan_names = [
@@ -51,6 +53,29 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+  const privateBeta: boolean = usePrivateBeta();
+
+  /**
+   * During the private beta, self-serve sign-up is gated behind an invite
+   * code. Sending a visitor from "Get Started Free" to a registration page
+   * that then refuses them is the most expensive dead end on this page, so
+   * while the beta flag is set every self-serve plan points at the waitlist
+   * instead. Enterprise keeps its "Contact Sales" mailto, which works today.
+   */
+  function resolvePlanCta(plan: PricingPlan<PlanName>): {
+    label: string;
+    href: string | undefined;
+    variant: "outline" | "default";
+  } {
+    if (privateBeta && plan.name !== "Enterprise") {
+      return {
+        label: "Join the waitlist",
+        href: `#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`,
+        variant: plan.popular ? "default" : "outline",
+      };
+    }
+    return { label: plan.cta, href: plan.ctaLink, variant: plan.ctaVariant };
+  }
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
@@ -155,7 +180,7 @@ export default function PricingSection() {
   return (
     <section
       id={MarketingLandingPageSectionIds.PRICING_SECTION}
-      className="py-24 bg-gradient-to-b from-background to-muted/20"
+      className="w-full scroll-mt-20 py-24 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
@@ -163,9 +188,22 @@ export default function PricingSection() {
             Simple, transparent pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs. Start free and scale as you
-            grow.
+            Choose the perfect plan for your needs. Start free and scale as
+            you grow.
           </p>
+          {privateBeta && (
+            <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground">
+              Pricing shown is for general availability. During the private
+              beta, plans are not yet self-serve —{" "}
+              <a
+                href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
+                className="text-primary underline underline-offset-4"
+              >
+                join the waitlist
+              </a>{" "}
+              and we will let you know the moment your plan opens up.
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
@@ -221,15 +259,29 @@ export default function PricingSection() {
               </CardContent>
 
               <CardFooter className="pt-8">
-                {plan.ctaLink ? (
-                  <Button variant={plan.ctaVariant} className="w-full" asChild>
-                    <a href={plan.ctaLink}>{plan.cta}</a>
-                  </Button>
-                ) : (
-                  <Button variant={plan.ctaVariant} className="w-full">
-                    {plan.cta}
-                  </Button>
-                )}
+                {(() => {
+                  const cta = resolvePlanCta(plan);
+                  return cta.href ? (
+                    <Button variant={cta.variant} className="w-full" asChild>
+                      <a
+                        href={cta.href}
+                        onClick={() =>
+                          trackEvent("cta_click", {
+                            location: "pricing",
+                            label: `${plan.name}: ${cta.label}`,
+                            destination: cta.href,
+                          })
+                        }
+                      >
+                        {cta.label}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button variant={cta.variant} className="w-full">
+                      {cta.label}
+                    </Button>
+                  );
+                })()}
               </CardFooter>
             </Card>
           ))}

@@ -1,21 +1,51 @@
 "use client";
 
+import JoinMailingListForm from "@/components/JoinMailingListForm";
 import usePrivateBeta from "@/hooks/usePrivateBeta";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import trackEvent from "@/lib/analytics";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
-import { BackgroundBlur, Button, cn, Wordmark } from "@schemavaults/ui";
-import { ArrowRight, BookOpenText, Mail } from "lucide-react";
+import { Badge, BackgroundBlur, Button, cn, Wordmark } from "@schemavaults/ui";
+import {
+  ArrowRight,
+  BookOpenText,
+  Cloud,
+  Code2,
+  ShieldCheck,
+} from "lucide-react";
 import type { ReactElement } from "react";
 
 const backgroundImageHref =
   "/media/marketing-landing-page/hero-background.webp";
+
+/**
+ * The sub-headline carries the actual value proposition, so it leads with the
+ * problem the product solves rather than restating the product category.
+ */
 const description: string =
-  "Define your data types once as schemas. Use, re-use and compose them to validate & store data for your workflows, websites, mobile apps, or content management systems.";
+  "Define your data types once as schemas, then store, validate and re-use them across your AI agents, workflows, websites, mobile apps and CMS — with end-to-end type safety.";
+
+/** Short, verifiable reasons to keep reading. No invented metrics. */
+const trustSignals: readonly { icon: typeof Code2; label: string }[] = [
+  { icon: Code2, label: "TypeScript SDKs, or no code at all" },
+  { icon: Cloud, label: "Managed cloud or self-hosted" },
+  { icon: ShieldCheck, label: "Schema-enforced at write time" },
+];
 
 function HeroSectionBackgroundContent(): ReactElement {
   return (
-    <div className="w-screen h-screen">
-      <img className="object-cover w-full h-full" src={backgroundImageHref} />
+    <div className="w-full h-full">
+      {/* Decorative: hidden from assistive tech, eagerly loaded because it is
+          the largest element above the fold. */}
+      <img
+        className="object-cover w-full h-full"
+        src={backgroundImageHref}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
+      />
     </div>
   );
 }
@@ -27,31 +57,82 @@ function HeroSectionContent(): ReactElement {
   return (
     <div
       className={cn(
-        "w-screen h-screen",
+        "w-full min-h-[100svh]",
         "flex flex-col items-center justify-center",
-        "gap-2 md:gap-4",
+        "gap-4 md:gap-5",
         "px-4 md:px-8 lg:px-16 xl:px-32",
+        "py-24 md:py-28",
       )}
     >
+      {privateBeta && (
+        <Badge variant="secondary" className="px-3 py-1 text-xs font-medium">
+          Private beta — early access opening soon
+        </Badge>
+      )}
+
       <h1
         className={cn(
           "text-4xl md:text-5xl lg:text-6xl",
-          "text-center",
-          "font-bold max-w-[90vw] md:max-w-[75vw] lg:max-w-[60vw]",
+          "text-center text-balance",
+          "font-bold max-w-[90vw] md:max-w-[80vw] lg:max-w-[65vw]",
+          "tracking-tight",
         )}
       >
-        Welcome to <Wordmark />
+        One schema. Every app, agent and workflow.
       </h1>
-      <h2 className="text-lg md:text-xl font-medium text-center tracking-tight text-muted-foreground">
-        Type-safe data for AI agents, workflows, and apps.
-      </h2>
-      <p className="max-w-[75vw] md:max-w-[65vw] lg:max-w-[58vw] xl:max-w-[50vw] text-center">
+
+      <p
+        className={cn(
+          "max-w-[85vw] md:max-w-[65vw] lg:max-w-[52vw]",
+          "text-center text-base md:text-lg text-muted-foreground text-pretty",
+        )}
+      >
         {description}
       </p>
-      <div className="flex flex-col flex-nowrap sm:flex-wrap sm:flex-row gap-3 md:gap-4 items-center justify-center mt-2">
+
+      {/*
+        In private beta the only conversion that exists is the waitlist, so the
+        form is placed above the fold instead of only at the bottom of the page.
+      */}
+      {privateBeta ? (
+        <div className="w-full max-w-md space-y-3 pt-1">
+          <JoinMailingListForm
+            location="hero"
+            submitLabel="Get early access"
+            reassurance="Be first in line when early access opens. No spam, unsubscribe any time."
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col flex-nowrap sm:flex-wrap sm:flex-row gap-3 md:gap-4 items-center justify-center pt-1">
+          <Button size="lg" asChild>
+            <a
+              href={registerHref}
+              onClick={() =>
+                trackEvent("cta_click", {
+                  location: "hero",
+                  label: "Start building free",
+                  destination: registerHref,
+                })
+              }
+              className="flex flex-row flex-nowrap gap-2 items-center justify-start"
+            >
+              Start building free
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </Button>
+        </div>
+      )}
+
+      <div className="flex flex-col flex-nowrap sm:flex-row sm:flex-wrap gap-3 items-center justify-center">
         <Button size="lg" variant="outline" asChild>
           <a
             href={`#${MarketingLandingPageSectionIds.HOW_IT_WORKS_FEATURES_FLOW_SECTION}`}
+            onClick={() =>
+              trackEvent("cta_click", {
+                location: "hero",
+                label: "See how it works",
+              })
+            }
             className="flex flex-row flex-nowrap gap-2 items-center justify-start"
           >
             <BookOpenText className="h-4 w-4" />
@@ -59,26 +140,46 @@ function HeroSectionContent(): ReactElement {
           </a>
         </Button>
         {privateBeta && (
-          <Button size="lg" asChild>
-            <a
-              href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
-              className="flex flex-row flex-nowrap gap-2 items-center justify-start"
-            >
-              <Mail className="h-4 w-4" />
-              Join the launch waitlist
-            </a>
-          </Button>
-        )}
-        <Button size="lg" asChild>
           <a
             href={registerHref}
-            className="flex flex-row flex-nowrap gap-2 items-center justify-start"
+            onClick={() =>
+              trackEvent("cta_click", {
+                location: "hero",
+                label: "Redeem invite code",
+                destination: registerHref,
+              })
+            }
+            className={cn(
+              "text-sm text-muted-foreground underline-offset-4",
+              "hover:text-foreground hover:underline",
+              "flex flex-row flex-nowrap gap-1 items-center",
+            )}
           >
-            {privateBeta ? "Register with invite code" : "Get started"}
-            <ArrowRight className="h-4 w-4" />
+            Have an invite code? Redeem it
+            <ArrowRight className="h-3.5 w-3.5" />
           </a>
-        </Button>
+        )}
       </div>
+
+      <ul
+        className={cn(
+          "flex flex-col sm:flex-row sm:flex-wrap",
+          "gap-2 sm:gap-x-6 sm:gap-y-2",
+          "items-center justify-center",
+          "pt-4 text-xs md:text-sm text-muted-foreground",
+        )}
+      >
+        {trustSignals.map(({ icon: Icon, label }) => (
+          <li key={label} className="flex flex-row flex-nowrap items-center gap-2">
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
+
+      <p className="sr-only">
+        <Wordmark /> is a schema-validated data platform.
+      </p>
     </div>
   );
 }
@@ -87,7 +188,7 @@ export function HeroSection(): ReactElement {
   return (
     <section
       id={MarketingLandingPageSectionIds.HERO_SECTION}
-      className="h-screen w-screen min-h-screen overflow-hidden"
+      className="w-full min-h-[100svh] overflow-hidden"
     >
       <BackgroundBlur
         background={HeroSectionBackgroundContent}

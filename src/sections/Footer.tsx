@@ -63,6 +63,14 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
                   Pricing
                 </Link>
               </li>
+              <li>
+                <Link
+                  href={`#${MarketingLandingPageSectionIds.FAQ_SECTION}`}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  FAQ
+                </Link>
+              </li>
               {/*<li>
                 <Link
                   href="https://docs.schemavaults.com"
@@ -85,14 +93,6 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
           <div className="space-y-4">
             <h4 className="text-sm font-semibold">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="#"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  About
-                </Link>
-              </li>
               <li>
                 <Link
                   href="https://mail.schemavaults.com"
@@ -172,15 +172,18 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
             © {currentDate.getFullYear()} <Wordmark />. All rights reserved.
           </p>
           <ThemeSelector variant="segmented" size="sm" />
+          {/*
+            TODO(legal): replace with real /privacy, /terms and /cookies pages.
+            Until those exist, these linked to "#" and went nowhere, which
+            reads as a broken site right at the point a visitor is deciding
+            whether to hand over their email address.
+          */}
           <div className="flex space-x-4 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Terms of Service
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Cookie Policy
+            <Link
+              href={`mailto:${emails.supportEmail}?subject=Privacy%20enquiry`}
+              className="hover:text-foreground"
+            >
+              Privacy enquiries
             </Link>
           </div>
         </div>
