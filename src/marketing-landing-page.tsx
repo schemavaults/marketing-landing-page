@@ -12,9 +12,11 @@ import AuthLinksHrefsProvider from "@/providers/AuthLinkHrefsProvider";
 import HeroSection from "@/sections/Hero";
 import HowItWorksFeaturesFlow from "@/sections/HowItWorksFeaturesFlow";
 import CoreFeaturesSection from "@/sections/CoreFeaturesSection";
+import CodeShowcaseSection from "@/sections/CodeShowcaseSection";
 import PricingSection from "@/sections/PricingSection";
+import FAQSection from "@/sections/FAQSection";
 import CallToActionSection from "@/sections/CallToActionSection";
-import Footer from "@/sections/Footer";
+import Footer, { type FooterSiteLinks } from "@/sections/Footer";
 
 /** Context Providers */
 import DebugContext from "@/contexts/DebugContext";
@@ -33,6 +35,12 @@ export interface MarketingLandingPageProps
   brandHref: string;
   debug?: boolean;
   privateBeta?: boolean;
+  /**
+   * Footer destinations that only exist once the corresponding page has been
+   * published (docs, legal pages, status page, ...). Omitted entries are left
+   * out of the footer instead of linking to "#".
+   */
+  siteLinks?: FooterSiteLinks;
 }
 
 export function MarketingLandingPage(
@@ -70,12 +78,15 @@ export function MarketingLandingPage(
               <HeroSection />
               <HowItWorksFeaturesFlow />
               <CoreFeaturesSection />
+              <CodeShowcaseSection />
               <PricingSection />
+              <FAQSection />
               <CallToActionSection Link={props.Link} />
               <Footer
                 Link={props.Link}
                 Image={props.Image}
                 logoHref={logoHref}
+                siteLinks={props.siteLinks}
               />
             </main>
           </AuthLinksHrefsProvider>

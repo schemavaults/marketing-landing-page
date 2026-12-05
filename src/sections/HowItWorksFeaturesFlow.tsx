@@ -72,8 +72,9 @@ export function HowItWorksFeaturesFlow({
           <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl mb-4">
             How It Works
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Get ready to transform how you manage and interact with your data.
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto text-pretty">
+            Three steps from &ldquo;what shape is this data?&rdquo; to a vault
+            your apps, pipelines and agents can all rely on.
           </p>
         </div>
 
@@ -123,7 +124,11 @@ export function HowItWorksFeaturesFlow({
                   <img
                     src={feature.image}
                     alt={feature.heading}
-                    className="rounded-lg shadow-lg w-full max-w-sm h-48 sm:h-60 object-cover"
+                    width={400}
+                    height={350}
+                    loading="lazy"
+                    decoding="async"
+                    className="rounded-lg shadow-lg w-full max-w-sm h-auto object-contain bg-background"
                   />
                   <div className="absolute -top-4 -left-4 bg-primary text-primary-foreground rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold">
                     {index + 1}

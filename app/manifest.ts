@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "SchemaVaults",
     short_name: "SchemaVaults",
-    description: "Schema-validated secure cloud data storage",
+    description:
+      "Type-safe data for AI agents, workflows, and apps. Define your schemas once; validate, store and re-use them everywhere.",
     start_url: "/",
     icons: [
       {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@schemavaults/ui";
 import {
   Card,
@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 const plan_names = [
@@ -33,10 +34,15 @@ interface PricingPlan<N extends PlanName> {
   period?: string;
   description: string;
   popular?: boolean;
-  features: readonly {
-    name: string;
-    included: boolean;
-  }[];
+  /**
+   * Name of the plan this one builds on. Rendered as "Everything in X, plus:"
+   * so each card only has to list what it adds. Listing every lower tier's
+   * features again (and every feature a tier does NOT have) made the cards
+   * long walls of text and put a column of negative marks directly above the
+   * sign-up button.
+   */
+  inherits?: PlanName;
+  features: readonly string[];
   cta: string;
   ctaVariant: "outline" | "default";
   ctaLink?: string;
@@ -51,9 +57,20 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+  const privateBeta: boolean = usePrivateBeta();
+
+  const waitlistHref = `#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`;
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
+    // During the private beta, self-serve checkout is not open yet, so every
+    // paid-plan button pointing at the register page would be a dead end.
+    // Send those visitors to the waitlist instead.
+    const selfServeCta = (label: string) =>
+      privateBeta
+        ? { cta: "Join the waitlist", ctaLink: waitlistHref }
+        : { cta: label, ctaLink: registerHref };
+
     return {
       Free: {
         name: "Free",
@@ -62,20 +79,14 @@ export default function PricingSection() {
         description: "Perfect for trying out SchemaVaults",
         popular: false,
         features: [
-          { name: "1 GB storage", included: true },
-          { name: "3 vaults", included: true },
-          { name: "5 schemas in global registry", included: true },
-          { name: "100 agent queries/month", included: true },
-          { name: "Community support", included: true },
-          { name: "API access", included: false },
-          { name: "Advanced analytics", included: false },
-          { name: "Priority support", included: false },
-          { name: "Custom integrations", included: false },
-          { name: "SSO authentication", included: false },
+          "1 GB storage",
+          "3 vaults",
+          "5 schemas in global registry",
+          "100 agent queries/month",
+          "Community support",
         ],
-        cta: "Get Started Free",
         ctaVariant: "outline" as const,
-        ctaLink: registerHref,
+        ...selfServeCta("Get Started Free"),
       },
       Personal: {
         name: "Personal",
@@ -83,21 +94,18 @@ export default function PricingSection() {
         period: "per month",
         description: "For individual developers and small projects",
         popular: true,
+        inherits: "Free",
         features: [
-          { name: "50 GB storage", included: true },
-          { name: "25 vaults", included: true },
-          { name: "100 schemas per vault", included: true },
-          { name: "5,000 agent queries/month", included: true },
-          { name: "Email support", included: true },
-          { name: "API access", included: true },
-          { name: "Advanced analytics", included: true },
-          { name: "Priority support", included: false },
-          { name: "Custom integrations", included: false },
-          { name: "SSO authentication", included: false },
+          "50 GB storage",
+          "25 vaults",
+          "100 schemas per vault",
+          "5,000 agent queries/month",
+          "API access",
+          "Advanced analytics",
+          "Email support",
         ],
-        cta: "Start Personal Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ...selfServeCta("Start Personal Plan"),
       },
       Teams: {
         name: "Teams",
@@ -105,47 +113,40 @@ export default function PricingSection() {
         period: "per month",
         description: "For growing teams and collaborative workflows",
         popular: false,
+        inherits: "Personal",
         features: [
-          { name: "500 GB storage", included: true },
-          { name: "Unlimited vaults", included: true },
-          { name: "Unlimited schemas", included: true },
-          { name: "50,000 agent queries/month", included: true },
-          { name: "Priority support", included: true },
-          { name: "API access", included: true },
-          { name: "Advanced analytics", included: true },
-          { name: "Custom integrations", included: true },
-          { name: "SSO authentication", included: true },
+          "500 GB storage",
+          "Unlimited vaults",
+          "Unlimited schemas",
+          "50,000 agent queries/month",
+          "SSO authentication",
+          "Custom integrations",
+          "Priority support",
         ],
-        cta: "Start Teams Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ...selfServeCta("Start Teams Plan"),
       },
       Enterprise: {
         name: "Enterprise",
-        price: "Contact Sales",
+        price: "Custom",
         period: "",
         description: "For large organizations with custom needs",
         popular: false,
+        inherits: "Teams",
         features: [
-          { name: "Unlimited storage", included: true },
-          { name: "Unlimited vaults", included: true },
-          { name: "Unlimited schemas", included: true },
-          { name: "Unlimited agent queries", included: true },
-          { name: "24/7 dedicated support", included: true },
-          { name: "API access", included: true },
-          { name: "Advanced analytics", included: true },
-          { name: "Custom integrations", included: true },
-          { name: "SSO authentication", included: true },
-          { name: "Self-hosting options", included: true },
-          { name: "Bring your own compute/models", included: true },
-          { name: "Custom SLA", included: true },
+          "Unlimited storage",
+          "Unlimited agent queries",
+          "Self-hosting options",
+          "Bring your own compute/models",
+          "24/7 dedicated support",
+          "Custom SLA",
         ],
         cta: "Contact Sales",
         ctaVariant: "outline" as const,
         ctaLink: `mailto:${emails.salesEmail satisfies string}`,
       },
     };
-  }, [emails, registerHref]);
+  }, [emails, registerHref, privateBeta, waitlistHref]);
 
   const pricingPlansList: readonly PricingPlan<PlanName>[] = useMemo(
     () => Object.values(pricingConfig),
@@ -158,43 +159,52 @@ export default function PricingSection() {
       className="py-24 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <h2 className="text-4xl font-bold tracking-tight mb-4">
             Simple, transparent pricing
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs. Start free and scale as you
-            grow.
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-pretty">
+            Start free and scale as you grow. Every plan includes the schema
+            editor, vault storage, and agent access.
           </p>
+          {privateBeta && (
+            <p className="text-sm text-muted-foreground max-w-2xl mx-auto mt-4">
+              SchemaVaults is in private beta. The plans below are what we
+              intend to offer at general availability and may change before
+              launch.
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+        {/* pt-6 reserves room for the "Most Popular" badge, which is absolutely
+            positioned above the top edge of its card. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 max-w-7xl mx-auto pt-6 items-start">
           {pricingPlansList.map((plan: PricingPlan<PlanName>) => (
             <Card
               key={plan.name}
-              className={`relative flex flex-col ${
+              className={`relative flex flex-col h-full ${
                 plan.popular
-                  ? "border-primary shadow-lg scale-105"
+                  ? "border-primary border-2 shadow-xl"
                   : "border-border"
               }`}
             >
               {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground">
+                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary text-primary-foreground whitespace-nowrap">
                   Most Popular
                 </Badge>
               )}
 
-              <CardHeader className="text-center pb-8">
+              <CardHeader className="text-center pb-6">
                 <CardTitle className="text-2xl font-bold">
                   {plan.name}
                 </CardTitle>
-                <CardDescription className="text-sm">
+                <CardDescription className="text-sm min-h-[2.5rem]">
                   {plan.description}
                 </CardDescription>
-                <div className="mt-4">
+                <div className="mt-4 flex flex-row flex-wrap items-baseline justify-center gap-1">
                   <span className="text-4xl font-bold">{plan.price}</span>
                   {plan.period && (
-                    <span className="text-muted-foreground ml-1">
+                    <span className="text-muted-foreground text-sm">
                       /{plan.period}
                     </span>
                   )}
@@ -202,25 +212,25 @@ export default function PricingSection() {
               </CardHeader>
 
               <CardContent className="flex-1">
+                {plan.inherits && (
+                  <p className="text-sm font-medium mb-3">
+                    Everything in {plan.inherits}, plus:
+                  </p>
+                )}
                 <ul className="space-y-3">
-                  {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-start gap-3">
-                      {feature.included ? (
-                        <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <X className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                      )}
-                      <span
-                        className={`text-sm ${feature.included ? "text-foreground" : "text-muted-foreground"}`}
-                      >
-                        {feature.name}
-                      </span>
+                  {plan.features.map((feature: string) => (
+                    <li key={feature} className="flex items-start gap-3">
+                      <Check
+                        className="h-5 w-5 text-green-500 shrink-0 mt-0.5"
+                        aria-hidden
+                      />
+                      <span className="text-sm text-foreground">{feature}</span>
                     </li>
                   ))}
                 </ul>
               </CardContent>
 
-              <CardFooter className="pt-8">
+              <CardFooter className="pt-6">
                 {plan.ctaLink ? (
                   <Button variant={plan.ctaVariant} className="w-full" asChild>
                     <a href={plan.ctaLink}>{plan.cta}</a>
@@ -235,8 +245,8 @@ export default function PricingSection() {
           ))}
         </div>
 
-        <div className="text-center mt-16">
-          <p className="text-muted-foreground mb-4">
+        <div className="text-center mt-12">
+          <p className="text-muted-foreground mb-2">
             All plans include our core features and regular updates
           </p>
           <p className="text-sm text-muted-foreground">
