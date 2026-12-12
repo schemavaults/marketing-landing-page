@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, X } from "lucide-react";
-import { Button } from "@schemavaults/ui";
+import { Check, Mail, X } from "lucide-react";
+import { Button, cn } from "@schemavaults/ui";
 import {
   Card,
   CardContent,
@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 const plan_names = [
@@ -51,6 +52,24 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+  const privateBeta: boolean = usePrivateBeta();
+
+  /**
+   * While registration requires an invite code, "Start Personal Plan" is a
+   * dead end for a cold visitor: they land on a page they cannot complete.
+   * During the private beta every self-serve CTA therefore routes to the
+   * waitlist instead, which is the one action that is actually available.
+   */
+  const selfServeCta = useMemo(
+    () =>
+      privateBeta
+        ? {
+            href: `#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`,
+            label: "Join the waitlist",
+          }
+        : undefined,
+    [privateBeta],
+  );
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
@@ -73,9 +92,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: false },
           { name: "SSO authentication", included: false },
         ],
-        cta: "Get Started Free",
+        cta: selfServeCta?.label ?? "Get Started Free",
         ctaVariant: "outline" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta?.href ?? registerHref,
       },
       Personal: {
         name: "Personal",
@@ -95,9 +114,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: false },
           { name: "SSO authentication", included: false },
         ],
-        cta: "Start Personal Plan",
+        cta: selfServeCta?.label ?? "Start Personal Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta?.href ?? registerHref,
       },
       Teams: {
         name: "Teams",
@@ -116,9 +135,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: true },
           { name: "SSO authentication", included: true },
         ],
-        cta: "Start Teams Plan",
+        cta: selfServeCta?.label ?? "Start Teams Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta?.href ?? registerHref,
       },
       Enterprise: {
         name: "Enterprise",
@@ -142,10 +161,12 @@ export default function PricingSection() {
         ],
         cta: "Contact Sales",
         ctaVariant: "outline" as const,
-        ctaLink: `mailto:${emails.salesEmail satisfies string}`,
+        ctaLink: `mailto:${emails.salesEmail satisfies string}?subject=${encodeURIComponent(
+          "SchemaVaults Enterprise enquiry",
+        )}`,
       },
     };
-  }, [emails, registerHref]);
+  }, [emails, registerHref, selfServeCta]);
 
   const pricingPlansList: readonly PricingPlan<PlanName>[] = useMemo(
     () => Object.values(pricingConfig),
@@ -155,16 +176,28 @@ export default function PricingSection() {
   return (
     <section
       id={MarketingLandingPageSectionIds.PRICING_SECTION}
-      className="py-24 bg-gradient-to-b from-background to-muted/20"
+      className={cn(
+        "py-24 bg-gradient-to-b from-background to-muted/20",
+        "scroll-mt-16",
+      )}
     >
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold tracking-tight mb-4">
+        <div className="text-center mb-16 flex flex-col items-center gap-4">
+          {privateBeta && (
+            <Badge
+              variant="outline"
+              className="text-xs md:text-sm font-medium"
+            >
+              Pricing at launch — beta access is free
+            </Badge>
+          )}
+          <h2 className="text-4xl font-bold tracking-tight">
             Simple, transparent pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs. Start free and scale as you
-            grow.
+            {privateBeta
+              ? "No charges during the private beta, and the free tier is permanent. Here is what plans will look like when we launch."
+              : "Choose the perfect plan for your needs. Start free and scale as you grow."}
           </p>
         </div>
 
@@ -235,19 +268,41 @@ export default function PricingSection() {
           ))}
         </div>
 
-        <div className="text-center mt-16">
-          <p className="text-muted-foreground mb-4">
-            All plans include our core features and regular updates
+        <div className="text-center mt-16 flex flex-col items-center gap-4">
+          {/* Risk reversal: name the things a prospect is quietly worried
+              about before they have to ask. */}
+          <ul className="flex flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            {[
+              "No credit card to start",
+              "Cancel or downgrade anytime",
+              "Your schemas are portable — self-host whenever you want",
+            ].map((reassurance: string) => (
+              <li
+                key={reassurance}
+                className="flex flex-row flex-nowrap items-center gap-1.5"
+              >
+                <Check
+                  className="h-4 w-4 text-green-600 dark:text-green-500 shrink-0"
+                  aria-hidden="true"
+                />
+                {reassurance}
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground">
+            All plans include our core features and regular updates.
           </p>
-          <p className="text-sm text-muted-foreground">
-            Need something custom?{" "}
+          <Button variant="outline" asChild>
             <a
-              href={`mailto:${emails.salesEmail}`}
-              className="text-primary hover:underline"
+              href={`mailto:${emails.salesEmail}?subject=${encodeURIComponent(
+                "Custom SchemaVaults plan enquiry",
+              )}`}
+              className="flex flex-row flex-nowrap gap-2 items-center justify-center"
             >
-              Contact our sales team
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Need something custom? Talk to sales
             </a>
-          </p>
+          </Button>
         </div>
       </div>
     </section>

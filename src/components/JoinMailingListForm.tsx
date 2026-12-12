@@ -7,18 +7,17 @@ import {
   Button,
   cn,
   Form,
-  FormControl,
   Input,
   useForm,
   useToast,
 } from "@schemavaults/ui";
-import { ArrowRight, Loader2 } from "lucide-react";
-import { ReactElement, useContext, useTransition } from "react";
+import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ReactElement, useContext, useState, useTransition } from "react";
 import { z } from "zod";
 
 const joinMailingListForm = z
   .object({
-    email: z.string().email(),
+    email: z.string().email("Enter a valid email address, e.g. you@company.com"),
   })
   .required({ email: true })
   .strict();
@@ -35,7 +34,10 @@ export function JoinMailingListForm(): ReactElement {
     },
   });
   const [submitting, startSubmitting] = useTransition();
+  const [joined, setJoined] = useState<boolean>(false);
   const joinMailingList = useContext(JoinMailingListSubmitFunctionContext);
+
+  const emailError: string | undefined = form.formState.errors.email?.message;
 
   function onSubmit(values: JoinMailingListFormState): void {
     const email: string = values.email;
@@ -62,6 +64,10 @@ export function JoinMailingListForm(): ReactElement {
       if (debug) {
         console.log(`[JoinMailingListForm] Successfully joined mailing list!`);
       }
+      // A toast disappears. An inline confirmation stays on screen, so the
+      // visitor is never left wondering whether the submission worked.
+      setJoined(true);
+      form.reset();
       toast({
         title: "Successfully joined mailing list!",
         description: "Look forward to hearing from us soon!",
@@ -78,27 +84,69 @@ export function JoinMailingListForm(): ReactElement {
     });
   }
 
+  if (joined) {
+    return (
+      <div
+        className={cn(
+          "max-w-md mx-auto",
+          "rounded-lg border border-green-600/40 bg-green-600/5",
+          "px-5 py-4",
+          "flex flex-col items-center gap-1 text-center",
+        )}
+        role="status"
+      >
+        <CheckCircle2
+          className="h-6 w-6 text-green-600 dark:text-green-500"
+          aria-hidden="true"
+        />
+        <p className="font-medium">You are on the list.</p>
+        <p className="text-sm text-muted-foreground">
+          Watch your inbox — we will email you as soon as there is something
+          worth opening.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit, onSubmitFailure)}
-        className={cn("flex flex-col sm:flex-row gap-4 max-w-md mx-auto")}
+        className={cn("flex flex-col gap-2 max-w-md mx-auto w-full")}
       >
-        <Input
-          className="flex-1"
-          {...form.register("email")}
-          type="email"
-          placeholder="Enter your email"
-          disabled={submitting}
-        />
-        <Button size="lg" type="submit" disabled={submitting}>
-          Join Mailing List
-          {submitting ? (
-            <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-          ) : (
-            <ArrowRight className="ml-2 h-4 w-4" />
-          )}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3 w-full">
+          <Input
+            className="flex-1"
+            {...form.register("email")}
+            type="email"
+            autoComplete="email"
+            aria-label="Email address"
+            aria-invalid={emailError ? true : undefined}
+            placeholder="you@company.com"
+            disabled={submitting}
+          />
+          <Button size="lg" type="submit" disabled={submitting}>
+            {submitting ? "Joining…" : "Get early access"}
+            {submitting ? (
+              <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+            )}
+          </Button>
+        </div>
+
+        {/* Inline validation: previously an invalid email only produced a
+            toast, which is easy to miss and does not point at the field. */}
+        {emailError && (
+          <p className="text-sm text-destructive text-left" role="alert">
+            {emailError}
+          </p>
+        )}
+
+        <p className="text-xs text-muted-foreground text-center">
+          One email when early access opens. No spam, and you can unsubscribe
+          in one click.
+        </p>
       </form>
     </Form>
   );

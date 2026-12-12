@@ -57,10 +57,26 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
               </li>
               <li>
                 <Link
+                  href={`#${MarketingLandingPageSectionIds.SEE_IT_IN_CODE_SECTION}`}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  For Developers
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={`#${MarketingLandingPageSectionIds.PRICING_SECTION}`}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   Pricing
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`#${MarketingLandingPageSectionIds.FAQ_SECTION}`}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  FAQ
                 </Link>
               </li>
               {/*<li>
@@ -87,7 +103,7 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
-                  href="#"
+                  href={`#${MarketingLandingPageSectionIds.FAQ_SECTION}`}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   About
@@ -172,15 +188,19 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
             © {currentDate.getFullYear()} <Wordmark />. All rights reserved.
           </p>
           <ThemeSelector variant="segmented" size="sm" />
+          {/* TODO(marketing): restore these once the real documents exist at
+              stable URLs. Linking them to "#" was worse than omitting them:
+              a legal link that goes nowhere is a trust red flag for exactly
+              the enterprise buyers who click it. Replace the mailto below
+              with /privacy, /terms and /cookies when they ship. */}
           <div className="flex space-x-4 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Terms of Service
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Cookie Policy
+            <Link
+              href={`mailto:${emails.supportEmail}?subject=${encodeURIComponent(
+                "Privacy & data handling questions",
+              )}`}
+              className="hover:text-foreground"
+            >
+              Privacy &amp; data handling
             </Link>
           </div>
         </div>

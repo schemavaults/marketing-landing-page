@@ -90,7 +90,8 @@ export function CoreFeaturesSection(): ReactElement {
       id={MarketingLandingPageSectionIds.FEATURES_SECTION}
       className={cn(
         "py-24 bg-muted/50",
-        "w-screen",
+        "w-full",
+        "scroll-mt-16",
         "flex justify-center items-start",
       )}
     >
@@ -100,9 +101,10 @@ export function CoreFeaturesSection(): ReactElement {
             The graph database that you can just talk to
           </h2>
           <p className="mx-auto max-w-[700px] text-muted-foreground text-lg">
-            Powerful features designed to handle the most complex graph
-            workloads at any scale. Built so you never have to write a line of
-            code (unless you want to!).
+            Describe what you want to store in plain language, or define it
+            yourself in the schema editor. Either way you get a validated,
+            queryable vault your whole stack can share — and you never have to
+            write a line of code unless you want to.
           </p>
         </div>
 
