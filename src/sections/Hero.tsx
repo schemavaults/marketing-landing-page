@@ -1,99 +1,94 @@
 "use client";
 
+import SchemaShapeIllustration from "@/components/SchemaShapeIllustration";
 import usePrivateBeta from "@/hooks/usePrivateBeta";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
-import { BackgroundBlur, Button, cn, Wordmark } from "@schemavaults/ui";
-import { ArrowRight, BookOpenText, Mail } from "lucide-react";
+import { Button, cn, Wordmark } from "@schemavaults/ui";
+import { ArrowRight, KeyRound, Mail } from "lucide-react";
 import type { ReactElement } from "react";
 
-const backgroundImageHref =
-  "/media/marketing-landing-page/hero-background.webp";
-const description: string =
-  "Define your data types once as schemas. Use, re-use and compose them to validate & store data for your workflows, websites, mobile apps, or content management systems.";
+const HERO_HEADING_ID = "hero-heading" as const;
 
-function HeroSectionBackgroundContent(): ReactElement {
-  return (
-    <div className="w-screen h-screen">
-      <img className="object-cover w-full h-full" src={backgroundImageHref} />
-    </div>
-  );
-}
-
-function HeroSectionContent(): ReactElement {
+export function HeroSection(): ReactElement {
   const privateBeta: boolean = usePrivateBeta();
   const registerHref: string = useRegisterPageHref();
 
   return (
-    <div
-      className={cn(
-        "w-screen h-screen",
-        "flex flex-col items-center justify-center",
-        "gap-2 md:gap-4",
-        "px-4 md:px-8 lg:px-16 xl:px-32",
-      )}
-    >
-      <h1
-        className={cn(
-          "text-4xl md:text-5xl lg:text-6xl",
-          "text-center",
-          "font-bold max-w-[90vw] md:max-w-[75vw] lg:max-w-[60vw]",
-        )}
-      >
-        Welcome to <Wordmark />
-      </h1>
-      <h2 className="text-lg md:text-xl font-medium text-center tracking-tight text-muted-foreground">
-        Type-safe data for AI agents, workflows, and apps.
-      </h2>
-      <p className="max-w-[75vw] md:max-w-[65vw] lg:max-w-[58vw] xl:max-w-[50vw] text-center">
-        {description}
-      </p>
-      <div className="flex flex-col flex-nowrap sm:flex-wrap sm:flex-row gap-3 md:gap-4 items-center justify-center mt-2">
-        <Button size="lg" variant="outline" asChild>
-          <a
-            href={`#${MarketingLandingPageSectionIds.HOW_IT_WORKS_FEATURES_FLOW_SECTION}`}
-            className="flex flex-row flex-nowrap gap-2 items-center justify-start"
-          >
-            <BookOpenText className="h-4 w-4" />
-            See how it works
-          </a>
-        </Button>
-        {privateBeta && (
-          <Button size="lg" asChild>
-            <a
-              href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
-              className="flex flex-row flex-nowrap gap-2 items-center justify-start"
-            >
-              <Mail className="h-4 w-4" />
-              Join the launch waitlist
-            </a>
-          </Button>
-        )}
-        <Button size="lg" asChild>
-          <a
-            href={registerHref}
-            className="flex flex-row flex-nowrap gap-2 items-center justify-start"
-          >
-            {privateBeta ? "Register with invite code" : "Get started"}
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-export function HeroSection(): ReactElement {
-  return (
     <section
       id={MarketingLandingPageSectionIds.HERO_SECTION}
-      className="h-screen w-screen min-h-screen overflow-hidden"
+      aria-labelledby={HERO_HEADING_ID}
+      className={cn(
+        "w-full min-h-screen",
+        "flex items-center justify-center",
+        "bg-background",
+        // Clear the fixed, h-16 site header.
+        "pt-16",
+      )}
     >
-      <BackgroundBlur
-        background={HeroSectionBackgroundContent}
-        foreground={HeroSectionContent}
-        intensity="xs"
-      />
+      <div
+        className={cn(
+          "container px-4 md:px-6",
+          "py-12 md:py-16 lg:py-24",
+          "grid items-center gap-12 lg:grid-cols-2 lg:gap-16",
+        )}
+      >
+        <div className="flex flex-col items-start gap-6">
+          <p className="rounded-full bg-blue-100 px-3 py-1.5 font-mono text-xs font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300 sm:text-sm">
+            Type-safe data for AI agents, workflows &amp; apps
+          </p>
+          <h1
+            id={HERO_HEADING_ID}
+            className="text-balance text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl"
+          >
+            Define the shape.{" "}
+            <span className="block text-blue-600 dark:text-blue-400">
+              The vault follows.
+            </span>
+          </h1>
+          <p className="max-w-xl text-pretty text-lg text-muted-foreground md:text-xl">
+            With <Wordmark />, every vault is a graph database built from a
+            schema. Describe your data once, and every record your apps,
+            workflows and AI agents write lands in exactly that shape.
+          </p>
+          <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+            {privateBeta ? (
+              <Button size="lg" className="gap-2" asChild>
+                <a
+                  href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
+                >
+                  <Mail className="size-4" aria-hidden="true" />
+                  Join the launch waitlist
+                </a>
+              </Button>
+            ) : (
+              <Button size="lg" className="gap-2" asChild>
+                <a href={registerHref}>
+                  Get started
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </Button>
+            )}
+            <Button size="lg" variant="outline" asChild>
+              <a
+                href={`#${MarketingLandingPageSectionIds.HOW_IT_WORKS_FEATURES_FLOW_SECTION}`}
+              >
+                See how it works
+              </a>
+            </Button>
+            {privateBeta && (
+              <Button size="lg" variant="ghost" className="gap-2" asChild>
+                <a href={registerHref}>
+                  <KeyRound className="size-4" aria-hidden="true" />
+                  Register with invite code
+                </a>
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <SchemaShapeIllustration className="mx-auto lg:mr-0" />
+      </div>
     </section>
   );
 }
