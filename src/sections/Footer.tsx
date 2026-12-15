@@ -5,6 +5,7 @@ import { ThemeSelector, Wordmark } from "@schemavaults/ui";
 import type { ImageProps } from "next/image";
 import type { FC } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
+import useAnalyticsConsent from "@/hooks/useAnalyticsConsent";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 export interface FooterProps {
@@ -16,6 +17,7 @@ export interface FooterProps {
 export function Footer({ Link, Image, logoHref }: FooterProps) {
   const currentDate = new Date();
   const emails = useOrgEmailAddresses();
+  const analyticsConsent = useAnalyticsConsent();
   return (
     <footer className="border-t bg-muted/50">
       <div className="container px-4 md:px-6 py-12">
@@ -182,6 +184,16 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
             <Link href="#" className="hover:text-foreground">
               Cookie Policy
             </Link>
+            {analyticsConsent ? (
+              <button
+                type="button"
+                onClick={analyticsConsent.openSettings}
+                className="hover:text-foreground"
+                data-testid="analytics-consent-settings"
+              >
+                Cookie settings
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

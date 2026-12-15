@@ -1,8 +1,8 @@
 import type { PropsWithChildren } from "react";
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "@schemavaults/theme/globals.css";
 import ClientProviders from "./client-providers";
+import AnalyticsConsentProvider from "@/providers/AnalyticsConsentProvider";
 
 import { Inter } from "next/font/google";
 const inter = Inter({ subsets: ["latin"] });
@@ -25,9 +25,13 @@ export default function RootLayout({ children }: PropsWithChildren) {
       <body
         className={`${inter.className} w-full flex flex-col grow min-h-screen h-full scroll-smooth`}
       >
-        <ClientProviders>{children}</ClientProviders>
+        <ClientProviders>
+          {/* Google Analytics loads only after the visitor allows it in the consent banner. */}
+          <AnalyticsConsentProvider measurementId={googleMeasurementId}>
+            {children}
+          </AnalyticsConsentProvider>
+        </ClientProviders>
       </body>
-      {googleMeasurementId && <GoogleAnalytics gaId={googleMeasurementId} />}
     </html>
   );
 }
