@@ -55,11 +55,22 @@ export default async function joinPublicMailingList({
     );
   }
 
-  await fetch(endpoint, {
+  const response: Response = await fetch(endpoint, {
     method: "POST",
     body: JSON.stringify({
       mailing_list_id,
       email,
     }),
   });
+
+  if (!response.ok) {
+    if (debug) {
+      console.error(
+        `[joinMailingList] Mail server responded with HTTP ${response.status} ${response.statusText}`,
+      );
+    }
+    throw new Error(
+      `We couldn't add you to the mailing list (HTTP ${response.status}). Please try again later.`,
+    );
+  }
 }
