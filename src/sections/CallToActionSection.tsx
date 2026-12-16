@@ -11,9 +11,14 @@ import { Mail } from "lucide-react";
 
 export interface CTASectionProps {
   Link: typeof LinkComponent;
+  /** Link to the privacy policy, once it is published. */
+  privacyPolicyHref?: string;
 }
 
-export function CTASection({ Link }: CTASectionProps): ReactElement {
+export function CTASection({
+  Link,
+  privacyPolicyHref,
+}: CTASectionProps): ReactElement {
   const emails = useOrgEmailAddresses();
 
   return (
@@ -34,7 +39,7 @@ export function CTASection({ Link }: CTASectionProps): ReactElement {
             </p>
           </div>
 
-          <JoinMailingListForm />
+          <JoinMailingListForm privacyPolicyHref={privacyPolicyHref} />
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href={`mailto:${emails.salesEmail}`}>

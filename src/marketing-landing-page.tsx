@@ -33,6 +33,8 @@ export interface MarketingLandingPageProps
   brandHref: string;
   debug?: boolean;
   privateBeta?: boolean;
+  /** Link to the privacy policy, once it is published. */
+  privacyPolicyHref?: string;
 }
 
 export function MarketingLandingPage(
@@ -71,7 +73,10 @@ export function MarketingLandingPage(
               <HowItWorksFeaturesFlow />
               <CoreFeaturesSection />
               <PricingSection />
-              <CallToActionSection Link={props.Link} />
+              <CallToActionSection
+                Link={props.Link}
+                privacyPolicyHref={props.privacyPolicyHref}
+              />
               <Footer
                 Link={props.Link}
                 Image={props.Image}
