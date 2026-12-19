@@ -17,6 +17,8 @@ import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 import { cn } from "@schemavaults/ui";
 import { ArrowRight, ArrowDown } from "lucide-react";
 
+const HOW_IT_WORKS_HEADING_ID = "how-it-works-heading" as const;
+
 const defaultFeatures: Feature[] = [
   {
     id: "1",
@@ -58,8 +60,9 @@ export function HowItWorksFeaturesFlow({
   return (
     <section
       id={MarketingLandingPageSectionIds.HOW_IT_WORKS_FEATURES_FLOW_SECTION}
+      aria-labelledby={HOW_IT_WORKS_HEADING_ID}
       className={cn(
-        "w-screen h-auto",
+        "w-full h-auto",
         "py-12 md:py-24 lg:py-32",
         "bg-gradient-to-b",
         "from-gray-50 dark:from-gray-600",
@@ -69,7 +72,10 @@ export function HowItWorksFeaturesFlow({
     >
       <div className="container px-4 md:px-6">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl mb-4">
+          <h2
+            id={HOW_IT_WORKS_HEADING_ID}
+            className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl mb-4"
+          >
             How It Works
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">

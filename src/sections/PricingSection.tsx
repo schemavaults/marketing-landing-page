@@ -15,7 +15,13 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrimaryCallToAction, {
+  type PrimaryCallToAction,
+} from "@/hooks/usePrimaryCallToAction";
+import useTrackEvent, { type TrackEvent } from "@/hooks/useTrackEvent";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
+
+const PRICING_HEADING_ID = "pricing-heading" as const;
 
 const plan_names = [
   "Free",
@@ -51,6 +57,22 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+  const primaryCta: PrimaryCallToAction = usePrimaryCallToAction();
+  const track: TrackEvent = useTrackEvent();
+
+  /**
+   * While the product is invite-only, "Start Personal Plan" would send a
+   * visitor to a registration page they cannot finish. Every self-serve plan
+   * therefore asks for the same next step as the rest of the page: join the
+   * waitlist. Contacting sales still works at any time.
+   */
+  const selfServeCta: Pick<PricingPlan<PlanName>, "cta" | "ctaLink"> = useMemo(
+    () =>
+      primaryCta.waitlist
+        ? { cta: primaryCta.shortLabel, ctaLink: primaryCta.href }
+        : { cta: "Get started", ctaLink: registerHref },
+    [primaryCta, registerHref],
+  );
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
@@ -73,9 +95,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: false },
           { name: "SSO authentication", included: false },
         ],
-        cta: "Get Started Free",
+        cta: primaryCta.waitlist ? selfServeCta.cta : "Get Started Free",
         ctaVariant: "outline" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta.ctaLink,
       },
       Personal: {
         name: "Personal",
@@ -95,9 +117,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: false },
           { name: "SSO authentication", included: false },
         ],
-        cta: "Start Personal Plan",
+        cta: primaryCta.waitlist ? selfServeCta.cta : "Start Personal Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta.ctaLink,
       },
       Teams: {
         name: "Teams",
@@ -116,9 +138,9 @@ export default function PricingSection() {
           { name: "Custom integrations", included: true },
           { name: "SSO authentication", included: true },
         ],
-        cta: "Start Teams Plan",
+        cta: primaryCta.waitlist ? selfServeCta.cta : "Start Teams Plan",
         ctaVariant: "default" as const,
-        ctaLink: registerHref,
+        ctaLink: selfServeCta.ctaLink,
       },
       Enterprise: {
         name: "Enterprise",
@@ -145,7 +167,7 @@ export default function PricingSection() {
         ctaLink: `mailto:${emails.salesEmail satisfies string}`,
       },
     };
-  }, [emails, registerHref]);
+  }, [emails, primaryCta, selfServeCta]);
 
   const pricingPlansList: readonly PricingPlan<PlanName>[] = useMemo(
     () => Object.values(pricingConfig),
@@ -155,17 +177,32 @@ export default function PricingSection() {
   return (
     <section
       id={MarketingLandingPageSectionIds.PRICING_SECTION}
+      aria-labelledby={PRICING_HEADING_ID}
       className="py-24 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold tracking-tight mb-4">
+          <h2
+            id={PRICING_HEADING_ID}
+            className="text-4xl font-bold tracking-tight mb-4"
+          >
             Simple, transparent pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Choose the perfect plan for your needs. Start free and scale as you
             grow.
           </p>
+          {primaryCta.waitlist && (
+            /**
+             * Say plainly that these prices apply at public launch, so the
+             * plan cards do not read as something a visitor can buy today.
+             */
+            <p className="mx-auto mt-6 max-w-2xl rounded-lg border border-blue-600/30 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-200">
+              SchemaVaults is in private beta. These are the prices at public
+              launch — waitlist members get first access, and the Free plan
+              stays free.
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
@@ -174,7 +211,7 @@ export default function PricingSection() {
               key={plan.name}
               className={`relative flex flex-col ${
                 plan.popular
-                  ? "border-primary shadow-lg scale-105"
+                  ? "border-primary shadow-lg lg:scale-105"
                   : "border-border"
               }`}
             >
@@ -206,13 +243,22 @@ export default function PricingSection() {
                   {plan.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-start gap-3">
                       {feature.included ? (
-                        <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                        <Check
+                          className="h-5 w-5 text-green-500 shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <X className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                        <X
+                          className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        />
                       )}
                       <span
                         className={`text-sm ${feature.included ? "text-foreground" : "text-muted-foreground"}`}
                       >
+                        <span className="sr-only">
+                          {feature.included ? "Included: " : "Not included: "}
+                        </span>
                         {feature.name}
                       </span>
                     </li>
@@ -223,7 +269,18 @@ export default function PricingSection() {
               <CardFooter className="pt-8">
                 {plan.ctaLink ? (
                   <Button variant={plan.ctaVariant} className="w-full" asChild>
-                    <a href={plan.ctaLink}>{plan.cta}</a>
+                    <a
+                      href={plan.ctaLink}
+                      onClick={() =>
+                        track("cta_click", {
+                          source: "pricing",
+                          plan: plan.name,
+                        })
+                      }
+                    >
+                      {plan.cta}
+                      <span className="sr-only"> ({plan.name} plan)</span>
+                    </a>
                   </Button>
                 ) : (
                   <Button variant={plan.ctaVariant} className="w-full">
@@ -244,6 +301,9 @@ export default function PricingSection() {
             <a
               href={`mailto:${emails.salesEmail}`}
               className="text-primary hover:underline"
+              onClick={() =>
+                track("cta_click", { source: "pricing", action: "contact_sales" })
+              }
             >
               Contact our sales team
             </a>

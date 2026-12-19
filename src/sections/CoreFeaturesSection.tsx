@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { ReactElement } from "react";
 
+const FEATURES_HEADING_ID = "features-heading" as const;
+
 const features = [
   {
     icon: Database,
@@ -88,15 +90,19 @@ export function CoreFeaturesSection(): ReactElement {
   return (
     <section
       id={MarketingLandingPageSectionIds.FEATURES_SECTION}
+      aria-labelledby={FEATURES_HEADING_ID}
       className={cn(
         "py-24 bg-muted/50",
-        "w-screen",
+        "w-full",
         "flex justify-center items-start",
       )}
     >
       <div className="container px-4 md:px-6">
         <div className="text-center space-y-4 mb-16">
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+          <h2
+            id={FEATURES_HEADING_ID}
+            className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl"
+          >
             The graph database that you can just talk to
           </h2>
           <p className="mx-auto max-w-[700px] text-muted-foreground text-lg">
