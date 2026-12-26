@@ -19,7 +19,7 @@ export function HeroSection(): ReactElement {
       id={MarketingLandingPageSectionIds.HERO_SECTION}
       aria-labelledby={HERO_HEADING_ID}
       className={cn(
-        "w-full min-h-screen",
+        "w-full min-h-screen scroll-mt-16",
         "flex items-center justify-center",
         "bg-background",
         // Clear the fixed, h-16 site header.
@@ -85,6 +85,12 @@ export function HeroSection(): ReactElement {
               </Button>
             )}
           </div>
+          {/* Set expectations right under the button, where the hesitation is. */}
+          <p className="text-sm text-muted-foreground">
+            {privateBeta
+              ? "Private beta · Invites go out in batches · No spam, unsubscribe in one click"
+              : "Free forever tier · No credit card required · Self-host or let us run it"}
+          </p>
         </div>
 
         <SchemaShapeIllustration className="mx-auto lg:mr-0" />

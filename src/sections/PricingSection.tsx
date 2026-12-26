@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 const plan_names = [
@@ -51,6 +52,15 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+
+  /**
+   * While the product is in private beta there is nothing to buy yet, so every
+   * self-serve plan points at the waitlist instead of a signup page the
+   * visitor cannot complete.
+   */
+  const privateBeta: boolean = usePrivateBeta();
+  const waitlistHref: string =
+    `#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}` satisfies string;
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
@@ -147,15 +157,26 @@ export default function PricingSection() {
     };
   }, [emails, registerHref]);
 
-  const pricingPlansList: readonly PricingPlan<PlanName>[] = useMemo(
-    () => Object.values(pricingConfig),
-    [pricingConfig],
-  );
+  const pricingPlansList: readonly PricingPlan<PlanName>[] = useMemo(() => {
+    const plans: readonly PricingPlan<PlanName>[] = Object.values(pricingConfig);
+    if (!privateBeta) {
+      return plans;
+    }
+    return plans.map((plan: PricingPlan<PlanName>): PricingPlan<PlanName> =>
+      plan.name === "Enterprise"
+        ? plan
+        : {
+            ...plan,
+            cta: "Join the launch waitlist",
+            ctaLink: waitlistHref,
+          },
+    );
+  }, [pricingConfig, privateBeta, waitlistHref]);
 
   return (
     <section
       id={MarketingLandingPageSectionIds.PRICING_SECTION}
-      className="py-24 bg-gradient-to-b from-background to-muted/20"
+      className="py-24 scroll-mt-16 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
@@ -163,9 +184,16 @@ export default function PricingSection() {
             Simple, transparent pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs. Start free and scale as you
-            grow.
+            {privateBeta
+              ? "Here is what it will cost when we open to everyone — no surprises waiting for you at the end of the beta."
+              : "Choose the perfect plan for your needs. Start free and scale as you grow."}
           </p>
+          {privateBeta && (
+            <p className="mx-auto mt-6 max-w-xl rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+              These are the plans we will launch with. The private beta itself
+              is free, and waitlist members get first access.
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
@@ -192,7 +220,15 @@ export default function PricingSection() {
                   {plan.description}
                 </CardDescription>
                 <div className="mt-4">
-                  <span className="text-4xl font-bold">{plan.price}</span>
+                  <span
+                    className={
+                      plan.price.startsWith("$")
+                        ? "text-4xl font-bold"
+                        : "text-2xl font-bold"
+                    }
+                  >
+                    {plan.price}
+                  </span>
                   {plan.period && (
                     <span className="text-muted-foreground ml-1">
                       /{plan.period}
@@ -237,7 +273,9 @@ export default function PricingSection() {
 
         <div className="text-center mt-16">
           <p className="text-muted-foreground mb-4">
-            All plans include our core features and regular updates
+            Every plan includes schema validation, the visual schema editor,
+            the TypeScript SDKs and the MCP integration — the limits above are
+            about scale, not about which features you get.
           </p>
           <p className="text-sm text-muted-foreground">
             Need something custom?{" "}
