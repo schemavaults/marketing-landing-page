@@ -1,5 +1,10 @@
+"use client";
+
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
+import useRegisterPageHref from "@/hooks/useRegisterPageHref";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
@@ -10,15 +15,15 @@ import {
 import {
   Database,
   Zap,
-  Shield,
   Globe,
   Code,
-  BarChart3,
   Cloud,
   BotMessageSquare,
   Workflow,
   AppWindowMac,
   Recycle,
+  ArrowRight,
+  Mail,
 } from "lucide-react";
 import { ReactElement } from "react";
 
@@ -85,11 +90,16 @@ const features = [
 ];
 
 export function CoreFeaturesSection(): ReactElement {
+  const privateBeta: boolean = usePrivateBeta();
+  const registerHref: string = useRegisterPageHref();
+
   return (
     <section
       id={MarketingLandingPageSectionIds.FEATURES_SECTION}
       className={cn(
         "py-24 bg-muted/50",
+        // Clear the fixed, h-16 site header when linked to by anchor.
+        "scroll-mt-16",
         "w-screen",
         "flex justify-center items-start",
       )}
@@ -101,8 +111,9 @@ export function CoreFeaturesSection(): ReactElement {
           </h2>
           <p className="mx-auto max-w-[700px] text-muted-foreground text-lg">
             Powerful features designed to handle the most complex graph
-            workloads at any scale. Built so you never have to write a line of
-            code (unless you want to!).
+            workloads at any scale — whether you define your schemas by
+            talking to our AI, clicking through the schema editor, or writing
+            TypeScript.
           </p>
         </div>
 
@@ -125,6 +136,32 @@ export function CoreFeaturesSection(): ReactElement {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        <div className="mt-16 flex flex-col items-center gap-4">
+          {privateBeta ? (
+            <Button size="lg" className="gap-2" asChild>
+              <a
+                href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                Get early access
+              </a>
+            </Button>
+          ) : (
+            <Button size="lg" className="gap-2" asChild>
+              <a href={registerHref}>
+                Start building for free
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
+            </Button>
+          )}
+          <a
+            href={`#${MarketingLandingPageSectionIds.PRICING_SECTION}`}
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            See what each plan includes
+          </a>
         </div>
       </div>
     </section>

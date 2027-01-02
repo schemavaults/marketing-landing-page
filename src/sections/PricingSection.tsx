@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { Button } from "@schemavaults/ui";
+import { Button, Wordmark } from "@schemavaults/ui";
 import {
   Card,
   CardContent,
@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
 import type { IOrganizationContactEmailAddressesContextType } from "@/contexts/OrganizationContactEmailAddressesContext";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
 const plan_names = [
@@ -51,6 +52,13 @@ export default function PricingSection() {
     useOrgEmailAddresses();
 
   const registerHref: string = useRegisterPageHref();
+
+  // During the private beta, self-serve sign-up needs an invite code, so
+  // sending a visitor to the register page from the pricing table is a dead
+  // end. Route those plans to the waitlist instead and say so plainly.
+  const privateBeta: boolean = usePrivateBeta();
+  const waitlistHref: string =
+    `#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}` satisfies string;
 
   // Easy configuration - adjust prices, limits, and features here
   const pricingConfig: PricingConfig = useMemo(() => {
@@ -152,10 +160,27 @@ export default function PricingSection() {
     [pricingConfig],
   );
 
+  /**
+   * The button for a plan. Enterprise always talks to a human; the self-serve
+   * plans point at the waitlist while sign-up is invite-only.
+   */
+  function planCallToAction<N extends PlanName>(
+    plan: PricingPlan<N>,
+  ): { label: string; href: string | undefined } {
+    if (privateBeta && plan.ctaLink === registerHref) {
+      return {
+        label:
+          plan.name === "Free" ? "Join the waitlist" : "Get early access",
+        href: waitlistHref,
+      };
+    }
+    return { label: plan.cta, href: plan.ctaLink };
+  }
+
   return (
     <section
       id={MarketingLandingPageSectionIds.PRICING_SECTION}
-      className="py-24 bg-gradient-to-b from-background to-muted/20"
+      className="scroll-mt-16 py-24 bg-gradient-to-b from-background to-muted/20"
     >
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
@@ -163,8 +188,18 @@ export default function PricingSection() {
             Simple, transparent pricing
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs. Start free and scale as you
-            grow.
+            {privateBeta ? (
+              <>
+                Here is what we plan to charge when <Wordmark /> opens to the
+                public. Waitlist members hear first, and nothing is billed
+                until you choose a plan.
+              </>
+            ) : (
+              <>
+                Choose the perfect plan for your needs. Start free and scale as
+                you grow.
+              </>
+            )}
           </p>
         </div>
 
@@ -221,15 +256,22 @@ export default function PricingSection() {
               </CardContent>
 
               <CardFooter className="pt-8">
-                {plan.ctaLink ? (
-                  <Button variant={plan.ctaVariant} className="w-full" asChild>
-                    <a href={plan.ctaLink}>{plan.cta}</a>
-                  </Button>
-                ) : (
-                  <Button variant={plan.ctaVariant} className="w-full">
-                    {plan.cta}
-                  </Button>
-                )}
+                {(() => {
+                  const { label, href } = planCallToAction(plan);
+                  return href ? (
+                    <Button
+                      variant={plan.ctaVariant}
+                      className="w-full"
+                      asChild
+                    >
+                      <a href={href}>{label}</a>
+                    </Button>
+                  ) : (
+                    <Button variant={plan.ctaVariant} className="w-full">
+                      {label}
+                    </Button>
+                  );
+                })()}
               </CardFooter>
             </Card>
           ))}
@@ -239,6 +281,12 @@ export default function PricingSection() {
           <p className="text-muted-foreground mb-4">
             All plans include our core features and regular updates
           </p>
+          {privateBeta && (
+            <p className="text-sm text-muted-foreground mb-4">
+              Launch pricing is not final and may change before general
+              availability.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             Need something custom?{" "}
             <a

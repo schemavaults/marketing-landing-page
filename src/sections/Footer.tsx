@@ -12,9 +12,29 @@ export interface FooterProps {
   logoHref: string;
   Link: typeof LinkComponent;
   Image: FC<ImageProps>;
+  /**
+   * Legal and company pages. Each link is rendered only when its href is set,
+   * so the footer never shows a link that goes nowhere: a "Privacy Policy"
+   * that does not open a privacy policy costs more trust than a missing one,
+   * especially next to an email capture form and a cookie banner.
+   */
+  privacyPolicyHref?: string;
+  termsOfServiceHref?: string;
+  cookiePolicyHref?: string;
+  aboutHref?: string;
+  documentationHref?: string;
 }
 
-export function Footer({ Link, Image, logoHref }: FooterProps) {
+export function Footer({
+  Link,
+  Image,
+  logoHref,
+  privacyPolicyHref,
+  termsOfServiceHref,
+  cookiePolicyHref,
+  aboutHref,
+  documentationHref,
+}: FooterProps) {
   const currentDate = new Date();
   const emails = useOrgEmailAddresses();
   const analyticsConsent = useAnalyticsConsent();
@@ -65,36 +85,40 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
                   Pricing
                 </Link>
               </li>
-              {/*<li>
-                <Link
-                  href="https://docs.schemavaults.com"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  Documentation
-                </Link>
-              </li>
               <li>
                 <Link
-                  href="#"
+                  href={`#${MarketingLandingPageSectionIds.FAQ_SECTION}`}
                   className="text-muted-foreground hover:text-foreground"
                 >
-                  API Reference
+                  FAQ
                 </Link>
-              </li>*/}
+              </li>
+              {documentationHref ? (
+                <li>
+                  <Link
+                    href={documentationHref}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Documentation
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
 
           <div className="space-y-4">
             <h4 className="text-sm font-semibold">Company</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="#"
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  About
-                </Link>
-              </li>
+              {aboutHref ? (
+                <li>
+                  <Link
+                    href={aboutHref}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    About
+                  </Link>
+                </li>
+              ) : null}
               <li>
                 <Link
                   href="https://mail.schemavaults.com"
@@ -175,15 +199,24 @@ export function Footer({ Link, Image, logoHref }: FooterProps) {
           </p>
           <ThemeSelector variant="segmented" size="sm" />
           <div className="flex space-x-4 text-xs text-muted-foreground">
-            <Link href="#" className="hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Terms of Service
-            </Link>
-            <Link href="#" className="hover:text-foreground">
-              Cookie Policy
-            </Link>
+            {privacyPolicyHref ? (
+              <Link href={privacyPolicyHref} className="hover:text-foreground">
+                Privacy Policy
+              </Link>
+            ) : null}
+            {termsOfServiceHref ? (
+              <Link
+                href={termsOfServiceHref}
+                className="hover:text-foreground"
+              >
+                Terms of Service
+              </Link>
+            ) : null}
+            {cookiePolicyHref ? (
+              <Link href={cookiePolicyHref} className="hover:text-foreground">
+                Cookie Policy
+              </Link>
+            ) : null}
             {analyticsConsent ? (
               <button
                 type="button"

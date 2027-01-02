@@ -6,6 +6,7 @@ import type { FC, ReactElement } from "react";
 import type { ImageProps } from "next/image";
 import useLoginPageHref from "@/hooks/useLoginPageHref";
 import useRegisterPageHref from "@/hooks/useRegisterPageHref";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import { MobileDropdownMenu } from "./MobileDropdownMenu";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 
@@ -24,6 +25,9 @@ export function Header({
 }: HeaderProps): ReactElement {
   const loginHref: string = useLoginPageHref();
   const registerHref: string = useRegisterPageHref();
+  // While sign-up is invite-only, the header's primary button should offer
+  // the thing a new visitor can actually do: join the waitlist.
+  const privateBeta: boolean = usePrivateBeta();
 
   return (
     <header
@@ -36,7 +40,10 @@ export function Header({
       )}
     >
       <div className="w-full flex h-16 items-center justify-between">
-        <Link className="flex items-center space-x-2" href={brandHref}>
+        <Link
+          className="flex min-w-0 items-center space-x-2"
+          href={brandHref}
+        >
           <Image
             src={logoHref}
             alt="SchemaVaults Logo"
@@ -66,14 +73,14 @@ export function Header({
             Pricing
           </Link>
           <Link
-            href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
+            href={`#${MarketingLandingPageSectionIds.FAQ_SECTION}`}
             className="transition-colors hover:text-foreground/80 text-foreground/60"
           >
-            Mailing List
+            FAQ
           </Link>
         </nav>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex shrink-0 items-center space-x-2 md:space-x-4">
           <ThemeSelector variant="compact" className="hidden md:inline-flex" />
           <Link href={loginHref}>
             <Button variant="ghost" size="sm" className="hidden md:inline-flex">
@@ -81,9 +88,20 @@ export function Header({
             </Button>
           </Link>
 
-          <Link href={registerHref}>
-            <Button size="sm">Get Started</Button>
-          </Link>
+          {privateBeta ? (
+            <Link
+              href={`#${MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}`}
+            >
+              <Button size="sm">
+                <span className="sm:hidden">Early access</span>
+                <span className="hidden sm:inline">Get early access</span>
+              </Button>
+            </Link>
+          ) : (
+            <Link href={registerHref}>
+              <Button size="sm">Get Started</Button>
+            </Link>
+          )}
 
           <MobileDropdownMenu triggerClassName="md:hidden" />
         </div>

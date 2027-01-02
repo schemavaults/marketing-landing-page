@@ -13,6 +13,7 @@ import HeroSection from "@/sections/Hero";
 import HowItWorksFeaturesFlow from "@/sections/HowItWorksFeaturesFlow";
 import CoreFeaturesSection from "@/sections/CoreFeaturesSection";
 import PricingSection from "@/sections/PricingSection";
+import FrequentlyAskedQuestionsSection from "@/sections/FrequentlyAskedQuestionsSection";
 import CallToActionSection from "@/sections/CallToActionSection";
 import Footer from "@/sections/Footer";
 
@@ -33,6 +34,15 @@ export interface MarketingLandingPageProps
   brandHref: string;
   debug?: boolean;
   privateBeta?: boolean;
+  /**
+   * Legal and company pages linked from the footer. A link is rendered only
+   * when its href is provided, so the footer never shows a dead link.
+   */
+  privacyPolicyHref?: string;
+  termsOfServiceHref?: string;
+  cookiePolicyHref?: string;
+  aboutHref?: string;
+  documentationHref?: string;
 }
 
 export function MarketingLandingPage(
@@ -71,11 +81,17 @@ export function MarketingLandingPage(
               <HowItWorksFeaturesFlow />
               <CoreFeaturesSection />
               <PricingSection />
+              <FrequentlyAskedQuestionsSection />
               <CallToActionSection Link={props.Link} />
               <Footer
                 Link={props.Link}
                 Image={props.Image}
                 logoHref={logoHref}
+                privacyPolicyHref={props.privacyPolicyHref}
+                termsOfServiceHref={props.termsOfServiceHref}
+                cookiePolicyHref={props.cookiePolicyHref}
+                aboutHref={props.aboutHref}
+                documentationHref={props.documentationHref}
               />
             </main>
           </AuthLinksHrefsProvider>

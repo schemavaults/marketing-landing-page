@@ -6,6 +6,7 @@ import { cn } from "@schemavaults/ui";
 import type { ReactElement } from "react";
 import type { default as LinkComponent } from "next/link";
 import useOrgEmailAddresses from "@/hooks/useOrgEmailAddresses";
+import usePrivateBeta from "@/hooks/usePrivateBeta";
 import MarketingLandingPageSectionIds from "@/MarketingLandingPageSectionIds";
 import { Mail } from "lucide-react";
 
@@ -15,11 +16,18 @@ export interface CTASectionProps {
 
 export function CTASection({ Link }: CTASectionProps): ReactElement {
   const emails = useOrgEmailAddresses();
+  const privateBeta: boolean = usePrivateBeta();
 
   return (
     <section
       id={MarketingLandingPageSectionIds.CALL_TO_ACTION_SECTION}
-      className={cn("py-24", "w-full", "flex justify-center items-start")}
+      className={cn(
+        "py-24",
+        // Clear the fixed, h-16 site header when linked to by anchor.
+        "scroll-mt-16",
+        "w-full",
+        "flex justify-center items-start",
+      )}
     >
       <div className="container px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-8">
@@ -60,7 +68,9 @@ export function CTASection({ Link }: CTASectionProps): ReactElement {
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Try Free • No setup fees • Cancel anytime
+            {privateBeta
+              ? "No credit card • One email when early access opens • Unsubscribe anytime"
+              : "Free plan forever • No credit card to start • Cancel anytime"}
           </p>
         </div>
       </div>
